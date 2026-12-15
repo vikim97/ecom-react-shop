@@ -20,6 +20,7 @@ src/
   pages/                 # Home, ProductDetail, Cart, Checkout, Login, Account, Lab, Receipt
   context/               # CartContext, AuthContext
   data/products.js       # sản phẩm + tài khoản demo
+public/images/           # ảnh sản phẩm (SVG, không cần mạng ngoài)
   lib/truetest.js        # TrueTest.setSessionAttributes (có retry)
 public/
   help-widget.html       # trang trong iframe ở /lab
@@ -32,7 +33,7 @@ public/
 |---|---|
 | `/` | Search, lọc `<select>`, sort, Add to cart. Element có `data-testid` |
 | `/product/:id` | Dropdown size, radio, number, checkbox |
-| `/cart` | Tăng/giảm số lượng, promo `SAVE10` (đúng/sai) |
+| `/cart` | Mỗi dòng theo sản phẩm + size/màu/gói quà, tăng/giảm số lượng, promo `SAVE10` (đúng/sai) |
 | `/checkout` | Form có validate. Thẻ dùng `autocomplete="cc-*"` (bị redact). "Internal note" có class `katalon-excluded`. Đặt hàng xong mở receipt dạng **popup** |
 | `/login` | `admin@sandbox.test` / `admin123`, `viewer@sandbox.test` / `viewer123`. Role gửi làm session attribute `userRole` |
 | `/account/*` | Route phía client (SPA). Date picker điền giá trị bằng code, autocomplete tự viết, upload file, bảng 300 dòng |

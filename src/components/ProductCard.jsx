@@ -15,7 +15,9 @@ export default function ProductCard({ product }) {
 
   return (
     <div className="card prod" data-testid={`product-${product.id}`}>
-      <div className="pic" style={{ background: product.color }}>{product.name[0]}</div>
+      <Link to={`/product/${product.id}`} className="pic-link" data-testid={`product-img-${product.id}`}>
+        <img className="pic" src={product.image} alt={product.name} width="400" height="300" loading="lazy" />
+      </Link>
       <Link to={`/product/${product.id}`} data-testid={`product-link-${product.id}`}><b>{product.name}</b></Link>
       <div className="muted">{product.category}</div>
       <div className="row" style={{ marginTop: 10 }}>

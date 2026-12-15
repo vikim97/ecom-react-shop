@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, NavLink, useParams } from 'react-router-dom';
+import { Link, Navigate, NavLink, useParams } from 'react-router-dom';
 import { money } from '../data/products';
 import { storage } from '../lib/storage';
 
@@ -9,6 +9,7 @@ const WORDS = 'durable recycled lightweight handmade premium organic seasonal li
 
 export default function Account() {
   const { tab = 'orders' } = useParams();
+  if (!TABS.some(([key]) => key === tab)) return <Navigate to="/account/orders" replace />;
   return (
     <>
       <h1>Account</h1>

@@ -4,7 +4,7 @@ import { useCart } from '../context/CartContext';
 import { findProduct, money } from '../data/products';
 
 export default function Cart() {
-  const { items, setQty, total, applyPromo, promo } = useCart();
+  const { items, setQty, subtotal, total, applyPromo, promo } = useCart();
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState('');
 
@@ -28,16 +28,21 @@ export default function Cart() {
             {items.map(i => {
               const p = findProduct(i.id);
               return (
-                <tr key={i.id} data-testid={`row-${i.id}`}>
-                  <td>{p.name}</td>
+                <tr key={i.key} data-testid={`row-${i.key}`}>
+                  <td>
+                    <span className="cart-item">
+                      <img src={p.image} alt="" width="56" height="42" />
+                      <span>{p.name}{optionText(i.options) && <span className="muted d-block" data-testid={`options-${i.key}`}>{optionText(i.options)}</span>}</span>
+                    </span>
+                  </td>
                   <td>{money(p.price)}</td>
                   <td>
-                    <button className="ghost" onClick={() => setQty(i.id, i.qty - 1)} data-testid={`dec-${i.id}`}>−</button>{' '}
-                    <span data-testid={`qty-${i.id}`}>{i.qty}</span>{' '}
-                    <button className="ghost" onClick={() => setQty(i.id, i.qty + 1)} data-testid={`inc-${i.id}`}>+</button>
+                    <button className="ghost" onClick={() => setQty(i.key, i.qty - 1)} data-testid={`dec-${i.key}`}>−</button>{' '}
+                    <span data-testid={`qty-${i.key}`}>{i.qty}</span>{' '}
+                    <button className="ghost" onClick={() => setQty(i.key, i.qty + 1)} data-testid={`inc-${i.key}`}>+</button>
                   </td>
                   <td>{money(p.price * i.qty)}</td>
-                  <td><button className="ghost" onClick={() => setQty(i.id, 0)} data-testid={`remove-${i.id}`}>Remove</button></td>
+                  <td><button className="ghost" onClick={() => setQty(i.key, 0)} data-testid={`remove-${i.key}`}>Remove</button></td>
                 </tr>
               );
             })}
@@ -52,8 +57,13 @@ export default function Cart() {
           onClick={() => setMsg(applyPromo(code) ? '10% off applied.' : 'That code is not valid.')}>Apply</button>
       </div>
       <p className="muted" data-testid="promo-msg">{msg || (promo ? '10% off applied.' : '')}</p>
+      {promo && <p className="muted" data-testid="discount">Subtotal {money(subtotal)} · discount −{money(subtotal - total)}</p>}
       <p style={{ fontSize: 20 }}>Total: <b data-testid="total">{money(total)}</b></p>
       <Link className="btn" to="/checkout" data-testid="checkout">Checkout</Link>
     </>
   );
+}
+
+function optionText(o = {}) {
+  return [o.size, o.color, o.gift && 'Gift wrap'].filter(Boolean).join(' · ');
 }

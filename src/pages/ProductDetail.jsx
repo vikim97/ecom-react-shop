@@ -19,7 +19,7 @@ export default function ProductDetail() {
     <>
       <Link to="/" data-testid="back">Back to shop</Link>
       <div className="row" style={{ alignItems: 'flex-start', marginTop: 16 }}>
-        <div className="card prod"><div className="pic" style={{ background: product.color, height: 260 }}>{product.name[0]}</div></div>
+        <div className="card prod detail-pic"><img className="pic" src={product.image} alt={product.name} width="400" height="300" data-testid="product-image" /></div>
         <div>
           <h1>{product.name}</h1>
           <p className="muted">{product.description}</p>
@@ -45,7 +45,7 @@ export default function ProductDetail() {
           <label className="inline"><input type="checkbox" checked={gift} onChange={e => setGift(e.target.checked)} data-testid="gift" /> Gift wrap</label>
 
           <div className="row" style={{ marginTop: 16 }}>
-            <button data-testid="add-to-cart" onClick={() => { add(product.id, Math.max(1, Number(qty) || 1)); setAdded(true); }}>Add to cart</button>
+            <button data-testid="add-to-cart" onClick={() => { add(product.id, Math.min(10, Math.max(1, Math.floor(Number(qty)) || 1)), { size, color, gift }); setAdded(true); }}>Add to cart</button>
             <Link className="btn ghost" to="/cart" data-testid="go-cart">View cart</Link>
           </div>
           {added && <p className="ok" data-testid="added-msg">Added to cart</p>}

@@ -144,7 +144,7 @@ function CsvDownload() {
 
 function ClickCounter() {
   const [n, setN] = useState(0);
-  return <><button data-testid="lab-many" onClick={() => setN(n + 1)}>Click me</button> <span className="muted">{n} clicks</span></>;
+  return <><button data-testid="lab-many" onClick={() => setN(c => c + 1)}>Click me</button> <span className="muted" data-testid="lab-click-count">{n} {n === 1 ? "click" : "clicks"}</span></>;
 }
 
 function NameSession() {

@@ -5,7 +5,7 @@ import { storage } from '../lib/storage';
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState(() => storage.get('ecom_cart', []));
+  const [items, setItems] = useState(() => storage.get('ecom_cart', []).map(i => ({ ...i, key: i.key || i.id, options: i.options || {} })));
   const [promo, setPromo] = useState(() => storage.get('ecom_promo', false));
 
   useEffect(() => storage.set('ecom_cart', items), [items]);
@@ -19,13 +19,15 @@ export function CartProvider({ children }) {
       subtotal,
       total: promo ? subtotal * 0.9 : subtotal,
       promo,
-      add(id, qty = 1) {
-        setItems(prev => prev.some(i => i.id === id)
-          ? prev.map(i => (i.id === id ? { ...i, qty: i.qty + qty } : i))
-          : [...prev, { id, qty }]);
+      // One cart line per product + options (size, color, gift wrap).
+      add(id, qty = 1, options = {}) {
+        const key = [id, options.size, options.color, options.gift ? 'gift' : ''].filter(Boolean).join('-').toLowerCase();
+        setItems(prev => prev.some(i => i.key === key)
+          ? prev.map(i => (i.key === key ? { ...i, qty: i.qty + qty } : i))
+          : [...prev, { key, id, qty, options }]);
       },
-      setQty(id, qty) {
-        setItems(prev => prev.map(i => (i.id === id ? { ...i, qty } : i)).filter(i => i.qty > 0));
+      setQty(key, qty) {
+        setItems(prev => prev.map(i => (i.key === key ? { ...i, qty } : i)).filter(i => i.qty > 0));
       },
       applyPromo(code) {
         const ok = code.trim().toUpperCase() === 'SAVE10';
