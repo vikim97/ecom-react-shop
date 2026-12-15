@@ -1,52 +1,72 @@
-# Sandbox Shop: app mẫu để tự test TrueTest
+# Ecom React Shop
 
-App shop nhỏ viết bằng HTML/JS thuần: không cần `npm`, không cần build, không có backend (giỏ hàng, login và đơn hàng đều lưu trong `localStorage`). Mục đích là để support tự dựng một AUT, gắn snippet TrueTest và tái hiện các lỗi khách hay gặp.
+Web app bán hàng mẫu viết bằng **React 18 + Vite + React Router**, dùng để support tự dựng một AUT, gắn snippet Katalon TrueTest và tái hiện các lỗi khách hay gặp. Không có backend: giỏ hàng, login và đơn hàng lưu trong `localStorage`.
 
-## Có gì bên trong
+## Chạy ở máy
 
-| Trang | Tình huống TrueTest |
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # build ra thư mục dist/
+```
+
+## Cấu trúc
+
+```
+index.html               # snippet TrueTest nằm ở đây
+src/
+  main.jsx, App.jsx      # router + providers
+  components/            # Header, Footer, ProductCard, RequireAuth, ShadowCounter
+  pages/                 # Home, ProductDetail, Cart, Checkout, Login, Account, Lab, Receipt
+  context/               # CartContext, AuthContext
+  data/products.js       # sản phẩm + tài khoản demo
+  lib/truetest.js        # TrueTest.setSessionAttributes (có retry)
+public/
+  help-widget.html       # trang trong iframe ở /lab
+  lab/csp-*.html         # 2 trang tĩnh để thử CSP
+```
+
+## Trang và tình huống TrueTest
+
+| Route | Tình huống |
 |---|---|
-| `index.html` Shop | Search, lọc theo `<select>`, sort, Add to cart. Phần lớn element có `data-testid` (để thử *Support priority get attributes for smart locator*) |
-| `product.html` | Dropdown size, radio, number, checkbox |
-| `cart.html` | Tăng/giảm số lượng, promo code `SAVE10` (đúng/sai), sang checkout |
-| `checkout.html` | Form có validate. Thẻ dùng `autocomplete="cc-*"` (bị redact tự động). Field "Internal note" có class `katalon-excluded`. Date input. Sau khi đặt hàng có nút mở **popup** receipt |
-| `login.html` | Login giả: `admin@sandbox.test` / `admin123` hoặc `viewer@sandbox.test` / `viewer123`. Role được gửi làm session attribute `userRole` |
-| `account.html` | **SPA**: tab đổi hash, không reload. Date picker điền giá trị bằng code (*Programmatic Input Capture*). Autocomplete tự viết bằng `<li>` (*Custom Click*). Upload file. Bảng 300 dòng (*Smart Text exclusions*, hiệu năng) |
-| `lab.html` | Popup, new tab (*Link related tabs*), iframe cùng origin, drag and drop, hover menu, modal đóng bằng Esc, ID động, Shadow DOM, download CSV, session dài (*Include Sessions With Length*), đặt `session_name` |
-| `lab/csp-blocked.html` | CSP không cho `*.katalon.com`, nên agent bị chặn (`(blocked:csp)`) |
-| `lab/csp-ok.html` | CSP đúng 3 directive trong docs, nên agent chạy |
+| `/` | Search, lọc `<select>`, sort, Add to cart. Element có `data-testid` |
+| `/product/:id` | Dropdown size, radio, number, checkbox |
+| `/cart` | Tăng/giảm số lượng, promo `SAVE10` (đúng/sai) |
+| `/checkout` | Form có validate. Thẻ dùng `autocomplete="cc-*"` (bị redact). "Internal note" có class `katalon-excluded`. Đặt hàng xong mở receipt dạng **popup** |
+| `/login` | `admin@sandbox.test` / `admin123`, `viewer@sandbox.test` / `viewer123`. Role gửi làm session attribute `userRole` |
+| `/account/*` | Route phía client (SPA). Date picker điền giá trị bằng code, autocomplete tự viết, upload file, bảng 300 dòng |
+| `/lab` | Popup, new tab, iframe, drag and drop, hover menu, modal Esc, ID động, Shadow DOM, download, session dài, `session_name` |
+| `/lab/csp-blocked.html`, `/lab/csp-ok.html` | CSP chặn và CSP cho phép agent |
 
 ## Deploy lên Vercel (miễn phí)
 
-1. Tạo repo GitHub mới (ví dụ `truetest-sandbox`) và copy toàn bộ thư mục này vào.
-2. Vào vercel.com → Add New → Project → Import repo đó → Deploy. Không cần chọn framework (chọn "Other").
-3. Bạn sẽ có URL dạng `https://truetest-sandbox-xxx.vercel.app`.
+1. vercel.com → Add New → Project → Import repo này. Vercel tự nhận Vite (build `npm run build`, output `dist`).
+2. `vercel.json` đã có rewrite để F5 ở `/cart`, `/account/orders`… không bị 404.
 
-Hoặc deploy thẳng từ máy, không cần GitHub: `npx vercel` trong thư mục này rồi làm theo hướng dẫn.
-
-Các nền tảng khác cũng chạy được vì đây chỉ là file tĩnh: Netlify (kéo thả thư mục), Cloudflare Pages, GitHub Pages.
+Netlify / Cloudflare Pages cũng được: build `npm run build`, publish `dist`, thêm rewrite SPA về `/index.html`.
 
 ## Cấu hình TrueTest
 
 1. True Platform → `Account Settings > System > Configurations > Application Under Test > + Create AUT`, tick **Enable for TrueTest**.
-2. Thêm **Data Tracking Environment** với URL Vercel ở trên. Thêm **Test Execution Environment** cùng URL, login method để No Authentication trước.
-3. Copy client code `KA-…` trên AUT detail, rồi chạy:
+2. Thêm **Data Tracking Environment** và **Test Execution Environment** với URL Vercel.
+3. Lấy client code `KA-…` trên AUT detail, rồi:
    ```bash
-   ./set-client-code.sh KA-1234567-01
+   npm run set-client-code -- KA-1234567-01
+   git commit -am "Set TrueTest client code" && git push
    ```
-   Commit và push. Vercel tự deploy lại.
-4. Gán license (`Account > License Management > TrueTest`) và associate AUT vào project có repo Git.
+4. Gán license TrueTest và associate AUT vào project có repo Git.
 5. Mở site → DevTools → Network → lọc `KA-` → click vài chỗ. Thấy `POST kip.katalon.com/v1/KA-…` trả 200 là agent chạy.
-6. Duyệt vài hành trình (login → mua hàng → checkout, vào lab), đóng tab, rồi vào `Monitoring > Journey Maps` → Generate.
+6. Duyệt vài hành trình, đóng tab, vào `Monitoring > Journey Maps` → Generate.
 
-## Gợi ý bài tập
+## Bài tập gợi ý
 
-- **Domain sai:** đổi URL của Data Tracking Environment thành một host khác, xem `/config` trả 403.
-- **CSP:** mở `lab/csp-blocked.html` và `lab/csp-ok.html`, so sánh Network tab.
-- **Privacy:** gõ vào "Internal note", rồi xem raw event của session: bước vẫn có nhưng giá trị trống.
-- **Session attribute:** login bằng admin và viewer ở hai session, rồi sinh map với filter `userRole = 'admin'`.
-- **Popup và new tab:** bật/tắt *Link related tabs* rồi ghi session mới, so kết quả.
-- **Session dài:** bấm "Click me" vượt max steps của AUT, xem session có vào map không.
-- **Login script:** đổi Test Execution Environment sang login method "Others", viết login script dùng tài khoản demo.
+- **Domain sai:** đổi URL Data Tracking Environment sang host khác, xem `/config` trả 403.
+- **CSP:** so sánh Network tab ở 2 trang `/lab/csp-*.html`.
+- **Privacy:** gõ vào "Internal note", xem raw event: bước vẫn có, giá trị trống.
+- **Session attribute:** login admin và viewer ở 2 session, sinh map với filter `userRole = 'admin'`.
+- **Popup / new tab:** bật/tắt *Link related tabs* rồi so kết quả.
+- **SPA:** chuyển tab ở `/account`, xem TrueTest đặt tên page thế nào và Page Exclusions có áp lại không.
+- **Session dài:** bấm "Click me" ở `/lab` vượt max steps.
 
-App chỉ để test: không có thanh toán thật, không lưu dữ liệu ra ngoài trình duyệt. Chỉ nhập dữ liệu giả.
+Chỉ dùng dữ liệu giả. Không có thanh toán thật.
