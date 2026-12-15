@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help widget</title>
+<script defer async client-code="KA-XXXXXXX-XX" src="https://static.katalon.com/libs/traffic-agent/v1/traffic-agent.min.js"></script>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body style="background:#fff">
+<main style="padding:12px">
+  <b>Help chat (inside an iframe)</b>
+  <label for="topic">Topic</label>
+  <select id="topic" data-testid="help-topic"><option>Shipping</option><option>Returns</option><option>Payment</option></select>
+  <label for="msg">Message</label>
+  <input id="msg" data-testid="help-message" placeholder="Type a question">
+  <div class="row" style="margin-top:10px"><button id="send" data-testid="help-send">Send</button></div>
+  <p class="ok" id="ok" hidden>We will reply soon.</p>
+</main>
+<script>document.getElementById('send').onclick = () => document.getElementById('ok').hidden = false;</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product · Sandbox Shop</title>
+<script defer async client-code="KA-XXXXXXX-XX" src="https://static.katalon.com/libs/traffic-agent/v1/traffic-agent.min.js"></script>
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/app.js"></script>
+</head>
+<body data-page="shop">
+<header class="top" id="top"></header>
+<main id="m"></main>
+<script>
+{
+  const id = new URLSearchParams(location.search).get('id');
+  const p = PRODUCTS.find(x => x.id === id);
+  const m = document.getElementById('m');
+  if (!p) m.innerHTML = '<h1>Product not found</h1><a href="index.html">Back to shop</a>';
+  else {
+    m.innerHTML = `
+      <a href="index.html" data-testid="back">Back to shop</a>
+      <div class="row" style="align-items:flex-start;margin-top:16px">
+        <div class="card prod"><div class="pic" style="background:${p.color};height:260px">${esc(p.name[0])}</div></div>
+        <div>
+          <h1>${esc(p.name)}</h1>
+          <p class="price" style="font-size:22px">${money(p.price)}</p>
+          <label for="size">Size</label>
+          <select id="size" data-testid="size"><option>Small</option><option selected>Medium</option><option>Large</option></select>
+          <label>Color</label>
+          <div class="row" style="flex-wrap:nowrap">
+            ${['Natural', 'Black', 'Navy'].map((c, i) => `<label style="font-weight:400;margin:0"><input type="radio" name="color" value="${c}" ${i ? '' : 'checked'} data-testid="color-${c.toLowerCase()}" style="width:auto"> ${c}</label>`).join('')}
+          </div>
+          <label for="qty">Quantity</label>
+          <input id="qty" type="number" min="1" max="10" value="1" data-testid="qty" style="max-width:120px">
+          <label style="font-weight:400"><input type="checkbox" id="gift" data-testid="gift" style="width:auto"> Gift wrap</label>
+          <div class="row" style="margin-top:16px">
+            <button id="add" data-testid="add-to-cart">Add to cart</button>
+            <a class="btn ghost" href="cart.html" data-testid="go-cart">View cart</a>
+          </div>
+          <p class="ok" id="msg" hidden data-testid="added-msg">Added to cart</p>
+        </div>
+      </div>`;
+    document.getElementById('add').onclick = () => {
+      cart.add(p.id, Math.max(1, +document.getElementById('qty').value || 1));
+      document.getElementById('msg').hidden = false;
+    };
+  }
+}
+</script>
+</body>
+</html>

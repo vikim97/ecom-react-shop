@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The three directives from the Katalon docs (Network configuration for TrueTest), plus 'self' for this page's own files. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' *.katalon.com; worker-src 'self' blob:; connect-src 'self' *.katalon.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>CSP allows agent · Sandbox Shop</title>
+<script defer async client-code="KA-XXXXXXX-XX" src="https://static.katalon.com/libs/traffic-agent/v1/traffic-agent.min.js"></script>
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body>
+<main>
+  <h1>CSP allows the agent</h1>
+  <div class="note">This page's CSP includes <code>script-src *.katalon.com</code>, <code>worker-src 'self' blob:</code> and <code>connect-src *.katalon.com</code>. The agent should load and each click should send a <code>POST kip.katalon.com/v1/KA-…</code>. Try removing <code>worker-src</code> from the meta tag to see what breaks.</div>
+  <div class="row"><button id="b" data-testid="csp-ok-click">Click me</button><span id="n" class="muted">0</span></div>
+  <p><a href="../lab.html">Back to the lab</a> · <a href="csp-blocked.html">Same page with a blocking CSP</a></p>
+</main>
+<script>{ let n = 0; document.getElementById('b').onclick = () => document.getElementById('n').textContent = ++n; }</script>
+</body>
+</html>

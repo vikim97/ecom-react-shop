@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · Sandbox Shop</title>
+<script defer async client-code="KA-XXXXXXX-XX" src="https://static.katalon.com/libs/traffic-agent/v1/traffic-agent.min.js"></script>
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/app.js"></script>
+</head>
+<body data-page="cart">
+<header class="top" id="top"></header>
+<main>
+  <h1>Checkout</h1>
+  <div class="note">
+    Privacy test: the card fields use <code>autocomplete="cc-*"</code> (auto-redacted by TrueTest), and the
+    "Internal note" field has class <code>katalon-excluded</code> (its value is never captured, the step still is).
+    Use fake data only, for example card 4242 4242 4242 4242.
+  </div>
+  <form id="f" class="card" novalidate>
+    <h2 style="margin-top:0">Shipping</h2>
+    <div class="row">
+      <div><label for="name">Full name</label><input id="name" name="name" data-testid="ship-name" autocomplete="name" required></div>
+      <div><label for="email">Email</label><input id="email" name="email" type="email" data-testid="ship-email" autocomplete="email" required></div>
+    </div>
+    <div class="row">
+      <div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" data-testid="ship-phone" autocomplete="tel"></div>
+      <div><label for="zip">Zip code</label><input id="zip" name="zip" data-testid="ship-zip" autocomplete="postal-code"></div>
+    </div>
+    <label for="addr">Address</label><input id="addr" name="addr" data-testid="ship-address" required>
+    <label for="country">Country</label>
+    <select id="country" data-testid="ship-country"><option>Vietnam</option><option>Singapore</option><option>United States</option><option>Philippines</option></select>
+    <label for="date">Delivery date</label>
+    <input id="date" type="date" data-testid="ship-date">
+
+    <h2>Payment</h2>
+    <div class="row">
+      <label style="font-weight:400"><input type="radio" name="pay" value="card" checked data-testid="pay-card" style="width:auto"> Card</label>
+      <label style="font-weight:400"><input type="radio" name="pay" value="cod" data-testid="pay-cod" style="width:auto"> Cash on delivery</label>
+    </div>
+    <div id="cardbox">
+      <label for="cc">Card number</label><input id="cc" autocomplete="cc-number" inputmode="numeric" data-testid="cc-number">
+      <div class="row">
+        <div><label for="exp">Expiry</label><input id="exp" autocomplete="cc-exp" placeholder="MM/YY" data-testid="cc-exp"></div>
+        <div><label for="cvc">CVC</label><input id="cvc" autocomplete="cc-csc" data-testid="cc-cvc"></div>
+      </div>
+    </div>
+    <label for="note">Internal note (katalon-excluded)</label>
+    <textarea id="note" class="katalon-excluded" rows="2" data-testid="internal-note" placeholder="Anything typed here is not captured"></textarea>
+    <label style="font-weight:400"><input type="checkbox" id="terms" data-testid="terms" style="width:auto"> I agree to the terms</label>
+    <p class="err" id="err" data-testid="form-error"></p>
+    <button type="submit" data-testid="place-order">Place order</button>
+  </form>
+  <div id="done" hidden class="card" data-testid="order-done">
+    <h2 style="margin-top:0">Order placed</h2>
+    <p>Order <b id="oid" data-testid="order-id"></b> is confirmed.</p>
+    <div class="row"><a class="btn" href="index.html" data-testid="back-shop">Back to shop</a>
+      <button class="ghost" id="receipt" data-testid="open-receipt">Open receipt (popup)</button></div>
+  </div>
+</main>
+<script>
+{
+  if (!cart.count()) { cart.add('p1'); }
+  const f = document.getElementById('f');
+  f.querySelectorAll('[name=pay]').forEach(r => r.onchange = () => document.getElementById('cardbox').hidden = f.pay.value !== 'card');
+  f.onsubmit = e => {
+    e.preventDefault();
+    const err = [];
+    if (!f.name.value.trim()) err.push('Name is required.');
+    if (!/^\S+@\S+\.\S+$/.test(f.email.value)) err.push('Enter a valid email.');
+    if (!f.addr.value.trim()) err.push('Address is required.');
+    if (!document.getElementById('terms').checked) err.push('Accept the terms.');
+    document.getElementById('err').textContent = err.join(' ');
+    if (err.length) return;
+    const id = 'SO-' + Math.floor(100000 + Math.random() * 900000);
+    const orders = store.get('ss_orders', []);
+    orders.unshift({ id, total: cart.total(), items: cart.count(), date: new Date().toLocaleString() });
+    store.set('ss_orders', orders);
+    cart.clear();
+    f.hidden = true;
+    document.getElementById('oid').textContent = id;
+    document.getElementById('done').hidden = false;
+  };
+  document.getElementById('receipt').onclick = () => {
+    window.open('receipt.html?id=' + encodeURIComponent(document.getElementById('oid').textContent), 'receipt', 'width=480,height=560');
+  };
+}
+</script>
+</body>
+</html>

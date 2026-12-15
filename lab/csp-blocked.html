@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- This CSP does NOT allow *.katalon.com, so the TrueTest agent is blocked.
+     Expected in DevTools > Network: traffic-agent.min.js shows (blocked:csp) and no kip.katalon.com requests. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'">
+<title>CSP blocks agent · Sandbox Shop</title>
+<script defer async client-code="KA-XXXXXXX-XX" src="https://static.katalon.com/libs/traffic-agent/v1/traffic-agent.min.js"></script>
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body>
+<main>
+  <h1>CSP blocks the agent</h1>
+  <div class="note">This page's Content Security Policy leaves out <code>*.katalon.com</code>. Open DevTools &gt; Network and reload: <code>traffic-agent.min.js</code> should fail with <code>(blocked:csp)</code>, and clicks below send nothing to <code>kip.katalon.com</code>. The Console shows the CSP violation.</div>
+  <div class="row"><button id="b" data-testid="csp-blocked-click">Click me</button><span id="n" class="muted">0</span></div>
+  <p><a href="../lab.html">Back to the lab</a> · <a href="csp-ok.html">Same page with a working CSP</a></p>
+</main>
+<script>{ let n = 0; document.getElementById('b').onclick = () => document.getElementById('n').textContent = ++n; }</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox Shop</title>
+<!-- TrueTest snippet: replace KA-XXXXXXX-XX with your AUT's client code (or run ./set-client-code.sh) -->
+<script defer async client-code="KA-XXXXXXX-XX" src="https://static.katalon.com/libs/traffic-agent/v1/traffic-agent.min.js"></script>
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/app.js"></script>
+</head>
+<body data-page="shop">
+<header class="top" id="top"></header>
+<main>
+  <h1>Shop</h1>
+  <div class="row" style="margin-bottom:16px">
+    <div><label for="q">Search</label><input id="q" data-testid="search" placeholder="Search products"></div>
+    <div><label for="cat">Category</label>
+      <select id="cat" data-testid="category">
+        <option value="">All</option><option>Bags</option><option>Clothing</option><option>Home</option><option>Stationery</option>
+      </select></div>
+    <div><label for="sort">Sort by</label>
+      <select id="sort" data-testid="sort">
+        <option value="name">Name</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
+      </select></div>
+  </div>
+  <div class="grid" id="list"></div>
+  <p class="muted" id="empty" hidden>No products match.</p>
+</main>
+<footer class="bot">Sandbox app for TrueTest testing. No real orders, no real payments.</footer>
+<script>
+{
+  const q = document.getElementById('q'), cat = document.getElementById('cat'), sort = document.getElementById('sort');
+  const draw = () => {
+    let items = PRODUCTS.filter(p => (!cat.value || p.cat === cat.value) && p.name.toLowerCase().includes(q.value.toLowerCase()));
+    if (sort.value === 'low') items.sort((a, b) => a.price - b.price);
+    else if (sort.value === 'high') items.sort((a, b) => b.price - a.price);
+    else items.sort((a, b) => a.name.localeCompare(b.name));
+    document.getElementById('list').innerHTML = items.map(p => `
+      <div class="card prod" data-testid="product-${p.id}">
+        <div class="pic" style="background:${p.color}">${esc(p.name[0])}</div>
+        <a href="product.html?id=${p.id}" data-testid="product-link-${p.id}"><b>${esc(p.name)}</b></a>
+        <div class="muted">${esc(p.cat)}</div>
+        <div class="row" style="margin-top:10px"><span class="price">${money(p.price)}</span>
+          <button data-add="${p.id}" data-testid="add-${p.id}">Add to cart</button></div>
+      </div>`).join('');
+    document.getElementById('empty').hidden = items.length > 0;
+  };
+  [q, cat, sort].forEach(el => el.addEventListener('input', draw));
+  document.getElementById('list').addEventListener('click', e => {
+    const id = e.target.dataset.add;
+    if (id) { cart.add(id); e.target.textContent = 'Added'; setTimeout(() => e.target.textContent = 'Add to cart', 1200); }
+  });
+  draw();
+}
+</script>
+</body>
+</html>

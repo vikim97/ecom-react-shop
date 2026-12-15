@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account · Sandbox Shop</title>
+<script defer async client-code="KA-XXXXXXX-XX" src="https://static.katalon.com/libs/traffic-agent/v1/traffic-agent.min.js"></script>
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/app.js"></script>
+</head>
+<body data-page="account">
+<header class="top" id="top"></header>
+<main>
+  <h1>Account</h1>
+  <p class="muted">This page is a single-page app: tabs change the URL hash without reloading, so you can test how TrueTest names pages and whether Page Exclusions re-check after a client-side route change.</p>
+  <nav class="tabs" id="tabs">
+    <a href="#orders" data-testid="tab-orders">Orders</a>
+    <a href="#profile" data-testid="tab-profile">Profile</a>
+    <a href="#report" data-testid="tab-report">Big report</a>
+  </nav>
+  <section id="v-orders" hidden></section>
+  <section id="v-profile" hidden>
+    <form id="pf" class="card" novalidate>
+      <div class="row">
+        <div><label for="fn">Display name</label><input id="fn" data-testid="profile-name"></div>
+        <div><label for="dob">Birthday (date picker fills the field by code)</label>
+          <div class="row" style="flex-wrap:nowrap"><input id="dob" readonly data-testid="profile-dob" placeholder="Pick a date">
+          <button type="button" class="ghost" id="pick" data-testid="open-datepicker" style="flex:0 0 auto">Pick</button></div>
+          <div id="cal" hidden class="card" style="margin-top:6px"></div>
+        </div>
+      </div>
+      <label for="city">City (custom autocomplete)</label>
+      <div style="position:relative">
+        <input id="city" autocomplete="off" data-testid="profile-city" role="combobox" aria-expanded="false" aria-controls="city-list">
+        <ul id="city-list" role="listbox" hidden class="card" style="position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;z-index:5"></ul>
+      </div>
+      <label for="avatar">Avatar (file upload)</label>
+      <input id="avatar" type="file" accept="image/*" data-testid="profile-avatar">
+      <label for="bio">Bio</label><textarea id="bio" rows="3" data-testid="profile-bio"></textarea>
+      <div class="row" style="margin-top:12px"><button type="submit" data-testid="profile-save">Save profile</button></div>
+      <p class="ok" id="saved" hidden data-testid="profile-saved">Saved.</p>
+    </form>
+  </section>
+  <section id="v-report" hidden>
+    <p class="muted">300 rows with long text. Use it to test agent performance and the Smart Text exclusions setting (add <code>#big-report</code>).</p>
+    <div class="scroll"><table id="big-report" data-testid="big-report"><thead><tr><th>#</th><th>SKU</th><th>Description</th><th>Stock</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<script>
+{
+  requireLogin();
+  const views = ['orders', 'profile', 'report'];
+  const route = () => {
+    const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'orders';
+    views.forEach(x => document.getElementById('v-' + x).hidden = x !== v);
+    document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+    document.title = v[0].toUpperCase() + v.slice(1) + ' · Account · Sandbox Shop';
+  };
+  addEventListener('hashchange', route);
+
+  // orders
+  const orders = store.get('ss_orders', []);
+  document.getElementById('v-orders').innerHTML = orders.length
+    ? `<div class="scroll"><table data-testid="orders-table"><thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th></tr></thead><tbody>${orders.map(o => `<tr><td>${esc(o.id)}</td><td>${esc(o.date)}</td><td>${o.items}</td><td>${money(o.total)}</td></tr>`).join('')}</tbody></table></div>`
+    : '<p>No orders yet. <a href="index.html" data-testid="start-shopping">Start shopping</a></p>';
+
+  // date picker: sets the input value by script (tests "Programmatic Input Capture")
+  const cal = document.getElementById('cal'), dob = document.getElementById('dob');
+  document.getElementById('pick').onclick = () => {
+    const d = new Date(), y = d.getFullYear() - 30, m = d.getMonth();
+    const days = new Date(y, m + 1, 0).getDate();
+    cal.innerHTML = `<div class="muted">${y}-${String(m + 1).padStart(2, '0')}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px">` +
+      Array.from({ length: days }, (_, i) => `<button type="button" class="ghost" data-day="${i + 1}" data-testid="day-${i + 1}" style="padding:4px;min-height:32px">${i + 1}</button>`).join('') + '</div>';
+    cal.hidden = false;
+    cal.onclick = e => {
+      const day = e.target.dataset.day;
+      if (!day) return;
+      dob.value = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      dob.dispatchEvent(new Event('input', { bubbles: true }));
+      cal.hidden = true;
+    };
+  };
+
+  // custom combobox: option clicks are on <li>, not a native <select> (tests "Custom Click")
+  const CITIES = ['Hanoi', 'Ho Chi Minh City', 'Da Nang', 'Hai Phong', 'Can Tho', 'Singapore', 'Manila', 'Kuala Lumpur', 'Bangkok', 'Jakarta'];
+  const city = document.getElementById('city'), list = document.getElementById('city-list');
+  city.addEventListener('input', () => {
+    const hits = CITIES.filter(c => c.toLowerCase().includes(city.value.toLowerCase())).slice(0, 6);
+    list.innerHTML = hits.map(c => `<li role="option" data-testid="city-option" data-v="${esc(c)}" style="padding:8px;cursor:pointer;border-radius:6px">${esc(c)}</li>`).join('');
+    list.hidden = !city.value || !hits.length;
+    city.setAttribute('aria-expanded', String(!list.hidden));
+  });
+  list.addEventListener('click', e => { const v = e.target.dataset.v; if (v) { city.value = v; list.hidden = true; } });
+
+  const prof = store.get('ss_profile', {});
+  ['fn', 'dob', 'city', 'bio'].forEach(k => document.getElementById(k).value = prof[k] || '');
+  document.getElementById('pf').onsubmit = e => {
+    e.preventDefault();
+    store.set('ss_profile', Object.fromEntries(['fn', 'dob', 'city', 'bio'].map(k => [k, document.getElementById(k).value])));
+    document.getElementById('saved').hidden = false;
+  };
+
+  // big report
+  const words = 'durable recycled lightweight handmade premium organic seasonal limited classic modern compact waterproof'.split(' ');
+  document.querySelector('#big-report tbody').innerHTML = Array.from({ length: 300 }, (_, i) =>
+    `<tr><td>${i + 1}</td><td>SKU-${String(10000 + i * 7)}</td><td>${Array.from({ length: 8 }, (_, j) => words[(i * 3 + j) % words.length]).join(' ')}</td><td>${(i * 37) % 120}</td><td><button class="ghost" data-testid="restock" style="padding:4px 10px;min-height:30px">Restock</button></td></tr>`).join('');
+
+  route();
+}
+</script>
+</body>
+</html>
